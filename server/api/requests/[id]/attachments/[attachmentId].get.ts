@@ -1,0 +1,4 @@
+import { requireUser } from '../../../../utils/session'
+import { getRequest } from '../../../../services/requests'
+import { db } from '../../../../utils/db'
+export default defineEventHandler(async event => { const user=await requireUser(event), id=getRouterParam(event,'id') || ''; if(!await getRequest(id,user)) throw createError({statusCode:404,statusMessage:'Request not found'}); const result=await db().query<{data:Buffer}>('SELECT data FROM attachments WHERE id::text=$1 AND request_id::text=$2',[getRouterParam(event,'attachmentId'),id]); if(!result.rows[0]) throw createError({statusCode:404,statusMessage:'Attachment not found'}); setHeader(event,'Content-Type','application/octet-stream'); setHeader(event,'Content-Disposition','attachment'); setHeader(event,'X-Content-Type-Options','nosniff'); return result.rows[0].data })
